@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17162b">
+  <title>Aetherbound — AI RPG</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:#fff;background:#17162b}
+    .app{max-width:680px;min-height:100vh;margin:auto;padding:env(safe-area-inset-top) 14px 12px;display:flex;flex-direction:column}
+    header{height:74px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
+    h1{margin:2px 0;font-family:Georgia,serif;font-size:21px}.eyebrow{color:#aaa4c7;font-size:10px;letter-spacing:2px}
+    button,input{font:inherit}.icon{width:40px;height:40px;border:0;border-radius:50%;background:#292745;color:#fff}
+    .location{height:104px;border:1px solid #45415f;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(135deg,#3d385a,#25243d);display:grid;place-items:center}
+    .location-copy{position:absolute;left:14px;bottom:10px;font-size:11px}.location-copy p{letter-spacing:1.7px;margin:0 0 5px}
+    .story{flex:1;min-height:230px;overflow-y:auto;padding:16px 2px}
+    .message{display:grid;grid-template-columns:38px 1fr;gap:10px;margin-bottom:12px}.message>div:last-child{background:#302d49;border:1px solid #3d3957;border-radius:4px 15px 15px 15px;padding:10px 12px}
+    .message p{margin:5px 0 0;line-height:1.5}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#7866ac;font-weight:bold}
+    .party{background:#4d7f75}.suggestions{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px}
+    .suggestions button{flex:none;border:1px solid #504a70;background:#25243e;color:#fff;border-radius:999px;padding:9px 12px}
+    form{display:grid;grid-template-columns:1fr 46px;gap:8px}input{height:48px;border:1px solid #4b4668;border-radius:14px;background:#24233d;color:#fff;padding:0 15px}
+    form button{border:0;border-radius:14px;background:#8171b1;color:#fff}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <button class="icon" id="reset" aria-label="Restart">↻</button>
+      <div><div class="eyebrow">CHAPTER I</div><h1>Aetherbound</h1></div>
+      <button class="icon" aria-label="Menu">☰</button>
+    </header>
+    <section class="location"><div style="font-size:52px">🏰</div><div class="location-copy"><p>THE WHISPERING RUINS</p><div>☾ Moonlit · 18:40</div></div></section>
+    <section class="story" id="story" aria-live="polite">
+      <article class="message"><div class="avatar">GM</div><div><b>Wayfinder</b><p>At the edge of the Whispering Ruins, three figures wait beside the shattered arch. The veil flickers. Something has noticed you.</p></div></article>
+      <article class="message"><div class="avatar party">V</div><div><b>Veyra</b><p>I found fresh tracks. Elven-made, but the print fades every few steps.</p></div></article>
+    </section>
+    <section class="suggestions" id="suggestions">
+      <button>Ask Veyra to investigate</button>
+      <button>Enter the ruins cautiously</button>
+      <button>Search for a hidden path</button>
+    </section>
+    <form id="actionForm"><input id="action" maxlength="280" placeholder="What do you do?" aria-label="Your action"><button>➤</button></form>
+  </main>
+  <script>
+    const story=document.querySelector("#story");
+    const input=document.querySelector("#action");
+    const responses=[
+      ["Veyra","V","I’ll scout ahead from the shadows. Stay close to the arch."],
+      ["Orin","O","The air tastes like old magic. I can ward the way."],
+      ["Wayfinder","GM","Pale runes awaken beneath the dust, and a distant voice counts the names of the living."]
+    ];
+    let turn=0;
+    function escapeText(text){const node=document.createElement("div");node.textContent=text;return node.innerHTML}
+    function add(speaker,avatar,text){const article=document.createElement("article");article.className="message";article.innerHTML=`<div class="avatar">${avatar}</div><div><b>${escapeText(speaker)}</b><p>${escapeText(text)}</p></div>`;story.appendChild(article);story.scrollTop=story.scrollHeight}
+    function act(text){if(!text.trim())return;add("Arin","A",text);input.value="";setTimeout(()=>{const r=responses[turn++%responses.length];add(r[0],r[1],r[2])},650)}
+    document.querySelector("#actionForm").addEventListener("submit",event=>{event.preventDefault();act(input.value)});
+    document.querySelector("#suggestions").addEventListener("click",event=>{if(event.target.tagName==="BUTTON")act(event.target.textContent)});
+    document.querySelector("#reset").addEventListener("click",()=>location.reload());
+  </script>
+</body>
+</html>
